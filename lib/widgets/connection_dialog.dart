@@ -34,7 +34,7 @@ class _ConnectionDialogState extends State<ConnectionDialog> {
   @override
   void initState() {
     super.initState();
-    final String existing = '${widget.service.serverUrl}'.trim();
+    final String existing = widget.service.serverUrl.trim();
     final String initial = (existing.isEmpty || existing == 'null')
         ? _defaultWsUrl
         : existing;
