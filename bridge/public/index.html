@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PS4 DualShock 4 Companion &amp; Simulator Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="top-lightbar-glow" class="top-lightbar-glow"></div>
+
+  <header class="studio-header">
+    <div class="brand-group">
+      <div class="ps-mark" aria-hidden="true">DS4</div>
+      <div>
+        <h1>PS4 DualShock 4 Companion Studio</h1>
+        <p class="subtitle">Bidirectional USB/BT HID (0x01 / 0x05 / 0x11) • WebSocket Bridge • WebHID &amp; W3C Gamepad</p>
+      </div>
+    </div>
+
+    <div class="status-cluster">
+      <div id="ws-status-badge" class="badge badge-online">
+        <span class="dot"></span>
+        <span id="ws-status-text">Connecting WS…</span>
+      </div>
+      <div id="source-badge" class="badge badge-neutral">
+        Source: <strong id="active-source-label">simulator</strong>
+      </div>
+      <div id="battery-badge" class="badge badge-battery">
+        Battery: <strong id="battery-label">92%</strong>
+      </div>
+      <button id="btn-connect-webhid" class="btn btn-outline" type="button" title="Pair physical Sony DualShock 4 via Browser WebHID (VID 0x054C)">
+        Connect WebHID DS4
+      </button>
+    </div>
+  </header>
+
+  <main class="studio-grid">
+    <!-- LEFT COLUMN: Interactive DualShock 4 Controller & Live Telemetry -->
+    <section class="panel controller-panel" aria-label="Interactive DualShock 4 Controller">
+      <div class="panel-header">
+        <div>
+          <h2>Interactive DualShock 4 Controller</h2>
+          <span class="panel-hint">Click buttons, drag sticks/touchpad to SEND actions • Live highlights reflect RECEIVED DS4 reports</span>
+        </div>
+        <div class="hardware-pills">
+          <span id="gamepad-api-pill" class="mini-pill">Gamepad API: Standby</span>
+          <span id="webhid-api-pill" class="mini-pill">WebHID: Unpaired</span>
+        </div>
+      </div>
+
+      <!-- Analog Triggers & Shoulder Buttons Strip -->
+      <div class="triggers-row">
+        <div class="trigger-box">
+          <div class="trigger-buttons">
+            <button type="button" class="ds4-btn shoulder-btn" data-button="l2Btn">L2</button>
+            <button type="button" class="ds4-btn shoulder-btn" data-button="l1">L1</button>
+          </div>
+          <div class="trigger-meter-wrap">
+            <div class="trigger-label-row">
+              <span>L2 Pressure</span>
+              <span id="l2-pct-label">0%</span>
+            </div>
+            <div class="meter-track">
+              <div id="l2-meter-fill" class="meter-fill"></div>
+            </div>
+            <input id="l2-slider" type="range" min="0" max="100" value="0" aria-label="L2 Analog Trigger" />
+          </div>
+        </div>
+
+        <div class="lightbar-preview-chip">
+          <span class="chip-label">Active Lightbar</span>
+          <div id="controller-lightbar-pill" class="lightbar-pill"></div>
+          <code id="lightbar-rgb-code">RGB(0, 82, 204)</code>
+        </div>
+
+        <div class="trigger-box">
+          <div class="trigger-buttons right">
+            <button type="button" class="ds4-btn shoulder-btn" data-button="r1">R1</button>
+            <button type="button" class="ds4-btn shoulder-btn" data-button="r2Btn">R2</button>
+          </div>
+          <div class="trigger-meter-wrap">
+            <div class="trigger-label-row">
+              <span>R2 Pressure</span>
+              <span id="r2-pct-label">0%</span>
+            </div>
+            <div class="meter-track">
+              <div id="r2-meter-fill" class="meter-fill"></div>
+            </div>
+            <input id="r2-slider" type="range" min="0" max="100" value="0" aria-label="R2 Analog Trigger" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Sculpted DualShock 4 Interactive Stage -->
+      <div id="ds4-stage" class="ds4-stage">
+        <!-- SVG Chassis Artwork -->
+        <svg class="ds4-chassis-svg" viewBox="0 0 820 470" aria-hidden="true">
+          <defs>
+            <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#1e2942" />
+              <stop offset="55%" stop-color="#141c30" />
+              <stop offset="100%" stop-color="#0b101d" />
+            </linearGradient>
+            <linearGradient id="gripGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#12192b" />
+              <stop offset="100%" stop-color="#090d17" />
+            </linearGradient>
+            <filter id="lightbarBlur" x="-30%" y="-60%" width="160%" height="220%">
+              <feGaussianBlur stdDeviation="10" />
+            </filter>
+          </defs>
+
+          <!-- Top Glowing Lightbar -->
+          <path id="svg-lightbar-glow" d="M 300 44 Q 410 30 520 44 L 505 58 Q 410 47 315 58 Z"
+                fill="rgb(0, 82, 204)" filter="url(#lightbarBlur)" opacity="0.95" />
+          <path id="svg-lightbar-core" d="M 312 46 Q 410 35 508 46 L 500 54 Q 410 45 320 54 Z"
+                fill="rgb(0, 82, 204)" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.2" />
+
+          <!-- Left & Right Ergonomic Handles -->
+          <path d="M 160 85 C 95 95, 55 180, 46 315 C 40 395, 82 448, 138 438 C 190 429, 218 355, 255 305 L 255 120 Z"
+                fill="url(#gripGrad)" stroke="#2a395c" stroke-width="2" />
+          <path d="M 660 85 C 725 95, 765 180, 774 315 C 780 395, 738 448, 682 438 C 630 429, 602 355, 565 305 L 565 120 Z"
+                fill="url(#gripGrad)" stroke="#2a395c" stroke-width="2" />
+
+          <!-- Main Center Body Deck -->
+          <path d="M 155 78 C 210 52, 285 48, 410 48 C 535 48, 610 52, 665 78 C 712 102, 725 178, 706 258 C 690 315, 628 322, 575 308 L 245 308 C 192 322, 130 315, 114 258 C 95 178, 108 102, 155 78 Z"
+                fill="url(#bodyGrad)" stroke="#31446e" stroke-width="2.2" />
+
+          <!-- Speaker Grille Dots -->
+          <g fill="#090d18" opacity="0.85">
+            <circle cx="390" cy="238" r="2.5" /><circle cx="400" cy="238" r="2.5" /><circle cx="410" cy="238" r="2.5" /><circle cx="420" cy="238" r="2.5" /><circle cx="430" cy="238" r="2.5" />
+            <circle cx="395" cy="247" r="2.5" /><circle cx="405" cy="247" r="2.5" /><circle cx="415" cy="247" r="2.5" /><circle cx="425" cy="247" r="2.5" />
+          </g>
+        </svg>
+
+        <!-- Interactive Overlay Controls Positioned Precisely Over DS4 Deck -->
+        <button type="button" class="ds4-btn meta-btn share-pos" data-button="share" title="SHARE">SHARE</button>
+        <button type="button" class="ds4-btn meta-btn options-pos" data-button="options" title="OPTIONS">OPTIONS</button>
+
+        <!-- Interactive Capacitive Touchpad (1920 x 942) -->
+        <div id="touchpad-surface" class="touchpad-surface" role="application" aria-label="DualShock 4 Multi-Touch Pad (1920x942)">
+          <div class="touchpad-grid-dots"></div>
+          <div id="touch-cursor-1" class="touch-cursor hidden"><span>1</span></div>
+          <div id="touch-cursor-2" class="touch-cursor touch-cursor-2 hidden"><span>2</span></div>
+          <div class="touchpad-footer">
+            <span id="touchpad-coords-label">1920×942 Touchpad</span>
+            <button type="button" class="ds4-btn tp-click-btn" data-button="touchpadClick">Click Pad</button>
+          </div>
+        </div>
+
+        <!-- D-Pad Cluster -->
+        <div class="dpad-cluster" aria-label="Directional Pad">
+          <button type="button" class="ds4-btn dpad-btn dpad-up" data-button="dpadUp" aria-label="D-Pad Up">▲</button>
+          <button type="button" class="ds4-btn dpad-btn dpad-left" data-button="dpadLeft" aria-label="D-Pad Left">◀</button>
+          <div class="dpad-center"></div>
+          <button type="button" class="ds4-btn dpad-btn dpad-right" data-button="dpadRight" aria-label="D-Pad Right">▶</button>
+          <button type="button" class="ds4-btn dpad-btn dpad-down" data-button="dpadDown" aria-label="D-Pad Down">▼</button>
+        </div>
+
+        <!-- PlayStation Action Face Buttons (Triangle, Circle, Cross, Square) -->
+        <div class="face-cluster" aria-label="PlayStation Action Buttons">
+          <button type="button" class="ds4-btn face-btn face-triangle" data-button="triangle" aria-label="Triangle">△</button>
+          <button type="button" class="ds4-btn face-btn face-square" data-button="square" aria-label="Square">□</button>
+          <button type="button" class="ds4-btn face-btn face-circle" data-button="circle" aria-label="Circle">○</button>
+          <button type="button" class="ds4-btn face-btn face-cross" data-button="cross" aria-label="Cross">×</button>
+        </div>
+
+        <!-- Left Analog Stick -->
+        <div class="stick-assembly left-stick-pos">
+          <div id="left-stick-well" class="stick-well" data-stick="left" aria-label="Left Analog Stick">
+            <div id="left-stick-knob" class="stick-knob">
+              <span>LS</span>
+            </div>
+          </div>
+          <div class="stick-meta">
+            <code id="left-stick-readout">0.00, 0.00</code>
+            <button type="button" class="ds4-btn stick-click-btn" data-button="l3">L3</button>
+          </div>
+        </div>
+
+        <!-- PS Home Button -->
+        <button type="button" class="ds4-btn ps-home-btn" data-button="ps" title="PlayStation Home Button">PS</button>
+
+        <!-- Right Analog Stick -->
+        <div class="stick-assembly right-stick-pos">
+          <div id="right-stick-well" class="stick-well" data-stick="right" aria-label="Right Analog Stick">
+            <div id="right-stick-knob" class="stick-knob">
+              <span>RS</span>
+            </div>
+          </div>
+          <div class="stick-meta">
+            <code id="right-stick-readout">0.00, 0.00</code>
+            <button type="button" class="ds4-btn stick-click-btn" data-button="r3">R3</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- IMU 6-Axis Gyro & Accelerometer + Live Encoded USB 0x01 Frame Strip -->
+      <div class="telemetry-strip">
+        <div class="imu-card">
+          <div class="imu-header">
+            <span>6-Axis Gyroscope</span>
+            <code id="gyro-readout">X:0.00 Y:0.00 Z:0.00</code>
+          </div>
+          <div class="imu-bars">
+            <div class="imu-axis-bar"><span id="gyro-x-bar"></span></div>
+            <div class="imu-axis-bar"><span id="gyro-y-bar"></span></div>
+            <div class="imu-axis-bar"><span id="gyro-z-bar"></span></div>
+          </div>
+        </div>
+
+        <div class="imu-card">
+          <div class="imu-header">
+            <span>Accelerometer (g)</span>
+            <code id="accel-readout">X:0.00 Y:0.00 Z:1.00</code>
+          </div>
+          <div class="imu-bars">
+            <div class="imu-axis-bar"><span id="accel-x-bar"></span></div>
+            <div class="imu-axis-bar"><span id="accel-y-bar"></span></div>
+            <div class="imu-axis-bar"><span id="accel-z-bar"></span></div>
+          </div>
+        </div>
+
+        <div class="imu-card raw-frame-card">
+          <div class="imu-header">
+            <span>Active 64B DS4 Report (0x01)</span>
+            <span id="active-buttons-count" class="accent-text">0 pressed</span>
+          </div>
+          <code id="live-hid-preview" class="hex-preview">01 80 80 80 80 08 00 00 00 00 …</code>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Feedback Console, Macros, Raw HID Injector & Action Stream -->
+    <div class="right-column">
+      <!-- Send Action & Feedback Console -->
+      <section class="panel console-panel" aria-label="Send Action and Feedback Console">
+        <div class="panel-header">
+          <div>
+            <h2>Send Action &amp; Feedback Console</h2>
+            <span class="panel-hint">Encodes real DualShock 4 Output Reports (0x05 USB / 0x11 BT CRC-32)</span>
+          </div>
+        </div>
+
+        <!-- Lightbar Presets & RGB Sliders -->
+        <div class="control-block">
+          <div class="block-title-row">
+            <span>Lightbar RGB Color</span>
+            <div class="preset-swatches">
+              <button type="button" class="swatch-btn" data-rgb="0,82,204" style="--sw:#0052CC" title="PS4 Default Blue"></button>
+              <button type="button" class="swatch-btn" data-rgb="46,229,157" style="--sw:#2EE59D" title="Emerald Triangle"></button>
+              <button type="button" class="swatch-btn" data-rgb="255,94,98" style="--sw:#FF5E62" title="Crimson Circle"></button>
+              <button type="button" class="swatch-btn" data-rgb="240,147,251" style="--sw:#F093FB" title="Neon Square"></button>
+              <button type="button" class="swatch-btn" data-rgb="255,184,0" style="--sw:#FFB800" title="Solar Gold"></button>
+            </div>
+          </div>
+
+          <div class="rgb-sliders">
+            <label class="slider-row">
+              <span class="lbl-r">R</span>
+              <input id="rgb-r" type="range" min="0" max="255" value="0" />
+              <code id="rgb-r-val">0</code>
+            </label>
+            <label class="slider-row">
+              <span class="lbl-g">G</span>
+              <input id="rgb-g" type="range" min="0" max="255" value="82" />
+              <code id="rgb-g-val">82</code>
+            </label>
+            <label class="slider-row">
+              <span class="lbl-b">B</span>
+              <input id="rgb-b" type="range" min="0" max="255" value="204" />
+              <code id="rgb-b-val">204</code>
+            </label>
+          </div>
+        </div>
+
+        <!-- Dual-Motor Rumble & Flash Sliders -->
+        <div class="control-block">
+          <div class="dual-sliders">
+            <label class="slider-col">
+              <div class="slider-col-head"><span>Weak Rumble (Right)</span><code id="rumble-weak-val">0</code></div>
+              <input id="rumble-weak" type="range" min="0" max="255" value="0" />
+            </label>
+            <label class="slider-col">
+              <div class="slider-col-head"><span>Strong Rumble (Left)</span><code id="rumble-strong-val">0</code></div>
+              <input id="rumble-strong" type="range" min="0" max="255" value="0" />
+            </label>
+          </div>
+
+          <div class="dual-sliders compact-top">
+            <label class="slider-col">
+              <div class="slider-col-head"><span>Flash On</span><code id="flash-on-val">0</code></div>
+              <input id="flash-on" type="range" min="0" max="255" value="0" />
+            </label>
+            <label class="slider-col">
+              <div class="slider-col-head"><span>Flash Off</span><code id="flash-off-val">0</code></div>
+              <input id="flash-off" type="range" min="0" max="255" value="0" />
+            </label>
+          </div>
+
+          <button id="btn-send-feedback" type="button" class="btn btn-primary full-width">
+            Send Feedback to PS4 Controller (0x05 / 0x11)
+          </button>
+        </div>
+
+        <!-- Quick Action Macros & Live Telemetry Demo -->
+        <div class="control-block">
+          <div class="block-title-row">
+            <span>Quick Action Macros &amp; Incoming DS4 Simulation</span>
+          </div>
+          <div class="macro-grid">
+            <button id="macro-hadouken" type="button" class="btn btn-secondary" data-macro="hadouken">
+              Hadouken Combo (↓↘→ + □)
+            </button>
+            <button id="macro-ps-home" type="button" class="btn btn-secondary" data-macro="ps_home_tap">
+              PS Home Tap
+            </button>
+            <button id="macro-rumble-pulse" type="button" class="btn btn-secondary" data-macro="rumble_pulse">
+              Rumble Pulse
+            </button>
+            <button id="btn-telemetry-demo" type="button" class="btn btn-accent">
+              Live DS4 Telemetry Demo: OFF
+            </button>
+          </div>
+        </div>
+
+        <!-- Raw DS4 HID Hex Packet Injector -->
+        <div class="control-block injector-block">
+          <div class="block-title-row">
+            <span>Raw DS4 HID Hex Packet Injector (Receive Path)</span>
+            <div class="preset-packet-btns">
+              <button type="button" class="chip-btn" data-sample="usb_combat">USB 64B Combat</button>
+              <button type="button" class="chip-btn" data-sample="usb_touch">USB 64B Touch</button>
+              <button type="button" class="chip-btn" data-sample="bt_packet">BT 78B 0x11</button>
+            </div>
+          </div>
+          <div class="injector-row">
+            <input id="hid-hex-input" type="text" spellcheck="false" aria-label="Raw DS4 HID Hex Report" />
+            <button id="btn-inject-hid" type="button" class="btn btn-outline">
+              Inject HID Report
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Bidirectional Action Stream -->
+      <section class="panel stream-panel" aria-label="Live Bidirectional Action Stream">
+        <div class="panel-header stream-header">
+          <div>
+            <h2>Live Bidirectional Action Stream</h2>
+            <span class="panel-hint">Real-time Sent &amp; Received actions + raw DS4 binary hex frames</span>
+          </div>
+          <div class="stream-controls">
+            <div class="filter-tabs" role="tablist">
+              <button id="filter-all" type="button" class="tab-btn active" data-filter="all">All</button>
+              <button id="filter-sent" type="button" class="tab-btn" data-filter="sent">Sent</button>
+              <button id="filter-received" type="button" class="tab-btn" data-filter="received">Received</button>
+            </div>
+            <button id="btn-clear-log" type="button" class="chip-btn">Clear</button>
+          </div>
+        </div>
+
+        <div id="action-stream-list" class="action-stream-list" role="log" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

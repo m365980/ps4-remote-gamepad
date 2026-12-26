@@ -1,0 +1,18 @@
+{
+  "name": "@ps4-remote-gamepad/companion-bridge",
+  "version": "1.0.0",
+  "description": "Zero-dependency DualShock 4 USB/Bluetooth HID & WebSocket Bridge Server + Interactive Web Companion Studio",
+  "type": "module",
+  "main": "src/server.mjs",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/bridge.test.mjs"
+  },
+  "optionalDependencies": {
+    "node-hid": "^3.0.0"
+  },
+  "license": "MIT"
+}
